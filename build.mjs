@@ -52,14 +52,13 @@ if (chunks.length !== 1 || extra.length) {
 
 const js = chunks[0].code.replace(/<\/(script)/gi, '<\\/$1').replaceAll('<!--', '<\\!--');
 const css = styles.map((s) => s.source).join('\n').replace(/<\/(style)/gi, '<\\/$1');
-const favicon = `data:image/svg+xml;base64,${readFileSync(join(source, 'public/favicon.svg')).toString('base64')}`;
 const title = readFileSync(join(source, 'index.html'), 'utf8').match(/<title>(.*?)<\/title>/)[1];
 
 const html = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="${favicon}" />
+    <link rel="icon" type="image/png" href="favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${title}</title>
     <style>${css}</style>
