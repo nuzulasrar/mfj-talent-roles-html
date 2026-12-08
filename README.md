@@ -17,7 +17,7 @@ No Node.js, installation, server or internet connection is needed. You can send 
 
 - Use an up-to-date browser. It was tested in Chromium, the engine behind Chrome and Edge.
 - Page addresses use `#`, for example `index.html#/app/dashboard`.
-- Demo data is saved in the browser. To start over, turn on **CRUD & permission guide** in the user menu, then choose **Reset demo data**.
+- Demo data is saved in the browser. To start over, open the user menu and choose **Reset demo data**.
 
 ## Updating the demo
 
