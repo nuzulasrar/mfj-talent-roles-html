@@ -4,8 +4,25 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { updateStandalone } from './ob-monitoring/integrate.mjs';
+import { updateCounsellingStandalone } from './counselling/integrate.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
+const indexPath = join(here, 'index.html');
+
+function writeStandalone(html) {
+  // Keep the desktop menu aligned with the page heading without a gap above its background.
+  const standalone = updateCounsellingStandalone(updateStandalone(html)).replace(/\.sidebar\{[^}]+\}/g, (rule) =>
+    rule.replace('border-start-end-radius:4px;', '')
+      .replace('margin-block-start:.75rem;padding:1.25rem .85rem;', 'padding:2rem .85rem 1.25rem;'));
+  writeFileSync(indexPath, standalone);
+  console.log(`index.html written (${(Buffer.byteLength(standalone) / 1024).toFixed(0)} KB)`);
+}
+
+if (process.argv[2] === '--standalone') {
+  writeStandalone(readFileSync(indexPath, 'utf8'));
+  process.exit(0);
+}
 const source = resolve(process.argv[2] ?? join(here, '../mfj-talent-roles'));
 if (!existsSync(join(source, 'node_modules/vite'))) {
   throw new Error(`React project not found or not installed: ${source}\nRun "npm install" in it first.`);
@@ -70,5 +87,4 @@ const html = `<!doctype html>
   </body>
 </html>
 `;
-writeFileSync(join(here, 'index.html'), html);
-console.log(`index.html written (${(Buffer.byteLength(html) / 1024).toFixed(0)} KB)`);
+writeStandalone(html);
