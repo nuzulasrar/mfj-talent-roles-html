@@ -50,7 +50,9 @@ function recordCounsellingAttendance(db, caseId, appointmentId, counsellor, atte
   currentCase.history.push({ at, by: counsellor.name, action: `Recorded attendance: ${attendance}` });
   if (attendance === 'DNA without notice') {
     currentCase.noShows = (currentCase.noShows ?? 0) + 1;
-    if (currentCase.noShows >= db.settings.noShowLimit) xr(db, caseId, 'No-show limit reached', 'System', at);
+    if (currentCase.noShows >= db.settings.noShowLimit) {
+      closeCounsellingCaseWithOutcome(db, caseId, null, noShowFinalOutcome, 'No-show limit reached', at, true);
+    }
   }
   return true;
 }
@@ -173,7 +175,9 @@ function CounsellingAppointmentDialog({ a: appointment, c: counsellingCase, onCl
         ] }),
       ] }),
       view === 'attendance' && mayManage && F.jsxs('form', { className: 'form', onSubmit: saveAttendance, children: [
-        F.jsx(U, { label: 'Attendance', hint: started ? undefined : 'DNA can be recorded after the appointment time.', children: F.jsxs('select', {
+        F.jsx(U, { label: 'Attendance', hint: started
+          ? 'The saved outcome appears in the Attendance / status column.'
+          : 'DNA can be recorded after the appointment time.', children: F.jsxs('select', {
           value: attendance, onChange: event => setAttendance(event.target.value), required: true, 'data-autofocus': true,
           children: [F.jsx('option', { value: '', children: 'Select attendance' }),
             ...counsellingAttendanceOptions.map(option => F.jsx('option', { disabled: !started && option !== 'Attended', children: option }, option))],

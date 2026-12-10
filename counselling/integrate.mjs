@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-const workflow = ['appointments.js', 'action-plan.js', 'shared-results.js', 'case-panels.js', 'fixtures.js']
+const workflow = ['appointments.js', 'close-case.js', 'action-plan.js', 'shared-results.js', 'case-panels.js', 'fixtures.js']
   .map(file => readFileSync(new URL(file, import.meta.url), 'utf8').trim())
   .join('\n\n');
 const startMarker = '/* Counselling workflow start */';
@@ -29,9 +29,18 @@ function addCaseHeaderEventReferral(html) {
   return replaceOnce(html, exportAction, exportAction + referralAction);
 }
 
+function addCaseFinalOutcome(html) {
+  if (html.includes('F.jsx(CounsellingCloseCaseDialog,{c:f,')) return html;
+  let updated = replaceOnce(html, 'u&&(0,F.jsx)(ts,{c:f,onClose:()=>d(!1)})',
+    'u&&F.jsx(CounsellingCloseCaseDialog,{c:f,onClose:()=>d(!1)})');
+  const nextPanel = 'R(h,`jobseekerData`,`R`)&&(0,F.jsxs)(B,{title:`Jobseeker`';
+  updated = replaceOnce(updated, nextPanel, 'F.jsx(CounsellingFinalOutcome,{record:f}),' + nextPanel);
+  return replaceSection(updated, 'function ts({c:e,onClose:t}){', 'function ns(){', '');
+}
+
 export function updateCounsellingStandalone(html) {
   if (html.includes(startMarker)) {
-    return addCaseHeaderEventReferral(replaceSection(html, startMarker, endMarker, `${startMarker}\n${workflow}\n`));
+    return addCaseFinalOutcome(addCaseHeaderEventReferral(replaceSection(html, startMarker, endMarker, `${startMarker}\n${workflow}\n`)));
   }
 
   // The standalone demo embeds a compiled React app. Keep the wiring to that app in this file.
@@ -90,5 +99,5 @@ F.jsx(CounsellingActionPlan,{actions:f.actions,role:h,isOpen:v,onEdit:l}),`);
 
   const mount = updated.match(/\(0,[\w$]+\.createRoot\)\(document\.getElementById\(`root`\)\)/)?.[0];
   if (!mount) throw new Error('Counselling workflow could not locate the app mount point.');
-  return addCaseHeaderEventReferral(replaceOnce(updated, mount, `\n${workflowBlock}\nDr.push(counsellingTestRole);\n${mount}`));
+  return addCaseFinalOutcome(addCaseHeaderEventReferral(replaceOnce(updated, mount, `\n${workflowBlock}\nDr.push(counsellingTestRole);\n${mount}`)));
 }
