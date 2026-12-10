@@ -11,7 +11,7 @@
 }
 
 .ob-monitoring__stats {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .ob-monitoring__stats .stat {
@@ -105,7 +105,7 @@
 }
 
 .ob-monitoring__table .table {
-  min-inline-size: 52rem;
+  min-inline-size: 59rem;
   font-size: .81rem;
 }
 
@@ -138,8 +138,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.ob-monitoring__table .table thead th:nth-child(4),
 .ob-monitoring__table .table thead th:nth-child(5),
+.ob-monitoring__table .table thead th:nth-child(6),
 .ob-monitoring__table .table .ob-monitoring__attendance {
   text-align: center;
 }
@@ -300,3 +300,30 @@
     border-block-start: 1px solid var(--border);
   }
 }
+
+.ob-monitoring__stats .stat--purple .stat__icon,
+.ob-monitoring .pill--purple { background: #eee6ff; color: #602db2; }
+.ob-monitoring__filter:is([data-stage="E1"],[data-stage="E2"]):not([aria-pressed="true"]) {
+  color:#502499; background:#f3ebff; border-color:#d8c7f2;
+}
+.ob-monitoring__filter[data-stage="E2"]:not([aria-pressed="true"]) {background:#edebff;color:#3d379d;border-color:#cdccf4}
+.ob-monitoring__filter[data-stage="due"]:not([aria-pressed="true"]) {color:#865100}
+.ob-monitoring__stage {
+  display:inline-block; min-inline-size:2.55rem; padding:.18rem .55rem; text-align:center;
+  border-radius:999px; background:#e2edff; color:#174c95; font-size:.76rem; font-weight:700;
+}
+.ob-monitoring__stage[data-stage="E1"] {background:#eee4ff;color:#592cab}
+.ob-monitoring__stage[data-stage="E2"] {background:#e8e5ff;color:#3d379d}
+.ob-monitoring__strip {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.55rem .95rem;
+  padding:.65rem .8rem; border:1px solid #cbdcf6; border-radius:var(--radius-sm);
+  background:#edf4ff;color:#17365f;font-size:.8rem;
+}
+.ob-monitoring__strip > strong { font-size:.83rem; }
+.ob-monitoring__strip > span {display:inline-flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.ob-monitoring__notes > span::before {content:"";inline-size:.4rem;block-size:.4rem;border-radius:50%;background:#1761bf}
+.ob-monitoring__table {border-radius:var(--radius-sm)}
+.ob-monitoring__table .table tbody tr[data-due="true"] {background:#fff6e3}
+.ob-monitoring__table .table tbody tr[data-due="true"] th:first-child {box-shadow:inset 3px 0 #dc8a0d}
+.ob-monitoring__progress:is([data-stage="E1"],[data-stage="E2"]) span {inline-size:1.35rem}
+@media (max-width: 940px) {.ob-monitoring__stats{grid-template-columns:repeat(2,minmax(0,1fr))}}

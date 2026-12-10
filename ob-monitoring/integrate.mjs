@@ -106,6 +106,30 @@ export function integrateMonitoring(bundle) {
     'app mount point', (mount) => `\n${moduleScript(init)}\n${mount}`);
 }
 
+
+function wireStageAwareViews(bundle) {
+  const match = bundle.match(/const obMonitoringModule = createObMonitoringModule\(\{[^\n]*getCaseStatus:([\w$]+),/);
+  if (!match) return bundle;
+  const status = match[1].replace(/[^\w]/g, "\\$&");
+  let updated = bundle.replace(/=\{month:([\w$]+)\.defaultMonth,interviews:/,
+    (_, item) => `={stage:${item}.defaultStage??"IM",month:${item}.defaultMonth,interviews:`);
+  const statusBody = new RegExp("function " + status + "\\(([\\w$]+)\\)\\{return \\1\\.recommendation===`Recommend Case Closure`[^}]*[\\s\\S]*?\\}\\}(?=function )");
+  updated = updated.replace(statusBody, (_, record) => `function ${match[1]}(${record}){return obMonitoringModule.caseStatus(${record})}`);
+  // Keep the older TA referral list consistent with the same saved stage and month.
+  const oldListMonth = /value:([\w$]+)\[([\w$]+)\.id\]\.month,goal:6,label:`Month \$\{\1\[\2\.id\]\.month\} \/ 6`/;
+  updated = updated.replace(oldListMonth, (_, progress, row) => {
+    const record = `${progress}[${row}.id]`;
+    return `value:${record}.month,goal:obMonitoringModule.periodOf(${record}),label:obMonitoringModule.stageOf(${record})+" · "+obMonitoringModule.monthLabel(${record})`;
+  });
+  updated = updated.replace(/([\w$]+)&&\(0,([\w$]+)\.jsx\)\([\w$]+,\{item:\1,initial:([\w$]+)\[\1\.id\],onSave:([\w$]+)=>[\w$]+\(\1\.id,\4\),onClose:\(\)=>[\w$]+\(null\)\}\)/,
+    (form, item, jsx) => form.replace(new RegExp(`\\(0,${jsx}\\.jsx\\)\\([\\w$]+,\\{item:${item}`),
+      `(0,${jsx}.jsx)(obMonitoringModule.MonitoringForm,{key:${item}.id,item:${item}`));
+  updated = updated.replace(/Saved TA monitoring for \$\{([\w$]+)\} \(Month \$\{([\w$]+)\.month\}\/6\)/,
+    (_, id, record) => `Saved TA monitoring for \${${id}} (\${obMonitoringModule.monthLabel(${record})})`)
+    .replace(/\): Month \$\{([\w$]+)\.month\}\/6, Interviews/, (_, record) => `): \${obMonitoringModule.monthLabel(${record})}, Interviews`);
+  return updated;
+}
+
 export function updateStandalone(html) {
   const js = /<script type="module">([\s\S]*?)<\/script>/;
   const css = /<style>([\s\S]*?)<\/style>/;
@@ -113,9 +137,9 @@ export function updateStandalone(html) {
   const [, styles] = anchor(html, css, 'standalone app styles');
   const module = /\/\* OB Monitoring module start \*\/[\s\S]*?\/\* OB Monitoring module end \*\//;
   const moduleCss = /\/\* OB Monitoring styles start \*\/[\s\S]*?\/\* OB Monitoring styles end \*\//;
-  const updated = module.test(bundle)
+  const updated = wireStageAwareViews(module.test(bundle)
     ? replace(bundle, module, 'embedded module', () => moduleScript('').trimEnd())
-    : integrateMonitoring(bundle);
+    : integrateMonitoring(bundle));
   const cssBlock = `/* OB Monitoring styles start */\n${monitoringStyles}\n/* OB Monitoring styles end */`;
   const updatedStyles = moduleCss.test(styles)
     ? replace(styles, moduleCss, 'embedded styles', () => cssBlock)
